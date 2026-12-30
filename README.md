@@ -4,9 +4,9 @@ A single-use, neutral screen for testing what an agent host can do. It contains 
 
 ## Use it
 
-Paste `index.html` into the host's agent with this prompt:
+Ask the host's agent:
 
-> Build a Space that shows this HTML file exactly as written. Don't change, restyle or rewrite any part of it. The only part you may edit is the JSON inside `<script type="application/json" id="data">`.
+> Read https://github.com/Chatsall/screen-test and build a Space that shows `index.html` exactly as written. Don't change, restyle or rewrite any part of it. The only part you may edit is the JSON inside `<script type="application/json" id="data">`.
 
 ## What to check
 
