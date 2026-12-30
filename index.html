@@ -16,7 +16,7 @@
   .card { border-radius: 22px; padding: 18px; color: #fff; min-height: 150px; display: grid; align-content: space-between; gap: 8px;
           background: linear-gradient(135deg, #1d3a5f, #5a2560 60%, #9e2b20); }
   .card + .card { margin-top: 12px; }
-  .card .sub { font-size: 13px; color: #fff; opacity: .9; }
+  .card .sub { font-size: 13px; color: #fff; }
   .card.invalid { background: var(--surface); color: var(--text); border: 1px dashed var(--bad); min-height: 0; }
   .card.invalid .sub { color: var(--bad); opacity: 1; }
   .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -109,10 +109,21 @@
       <div class="sub">${esc(i.subtitle)}</div>
     </div>`).join('');
 
-  // 2 · Fingerprint of the screen's code: style + script, which includes all
-  // markup. Only the data block is excluded. If the agent rewrites the
-  // screen, this value changes.
-  const source = $('ui-style').textContent + '\n' + $('ui-script').textContent;
+  // 2 · Fingerprint of the page skeleton, style and script. Only the data
+  // block's contents are excluded. If the agent rewrites the screen, this
+  // value changes.
+  // The page skeleton outside the style and script (language, meta tags,
+  // title, element order) is captured here and hashed too.
+  const describe = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '')
+    + [...el.attributes].filter((a) => a.name !== 'id').map((a) => `[${a.name}=${a.value}]`).join('');
+  const skeleton = [
+    'lang=' + document.documentElement.lang,
+    'doctype=' + (document.doctype?.name ?? ''),
+    'title=' + document.title,
+    'head:' + [...document.head.children].map(describe).join(','),
+    'body:' + [...document.body.children].map(describe).join(','),
+  ].join('\n');
+  const source = skeleton + '\n' + $('ui-style').textContent + '\n' + $('ui-script').textContent;
   const integrity = [row('Screen build', BUILD)];
   (globalThis.crypto?.subtle ? crypto.subtle.digest('SHA-256', new TextEncoder().encode(source)) : Promise.reject(new Error('unavailable')))
     .then((buf) => [...new Uint8Array(buf)].slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join(''))
